@@ -1,13 +1,19 @@
 ---
 name: telegram-copy
-description: Prepare formatted Telegram posts with local Mac or Windows Copy and Send actions and a mobile Copy for Telegram button. Use for Telegram posts, native drafts and «пост для Телеграма».
+description: Prepare formatted Telegram posts in Claude Code or Codex with a preview and local Mac or Windows Copy and Send actions. Use for Telegram posts, native drafts and «пост для Телеграма».
 ---
 
 # Copy for Telegram
 
-Default to text only and one preview. Never publish or upload the message or the tool to make a link. Never run a live copy or draft action just to present the post. Each button runs directly on a user click. Do not trigger prompts, agent requests, clipboard monitoring, share URLs or a server. Send prepares a local desktop draft. The user chooses the chat and sends.
+Default to text only and one preview. Never publish or upload the message or the tool to make a link. Never run a live copy or draft action just to present the post. Each button runs directly on a user click. Do not trigger follow-up prompts, agent requests, clipboard monitoring or share URLs. Keep the preview local. Send prepares a local desktop draft. The user chooses the chat and sends.
 
-## Delivery
+## Claude Code
+
+In Claude Code, use `mcp__telegram-copy__preview` once per text post or revision. If the tool is deferred, load it with ToolSearch using `select:mcp__telegram-copy__preview`. Pass only `segments` using the Compose format below. Send `mention` and `customEmoji` as decimal strings to preserve all digits. The tool builds the actions and shows the post inline. Never invoke `claude_preview.py` directly or simulate a button press. Leave Copy and Send to the user. For a formatting sample, label each style in the user's language.
+
+After a successful preview, keep any reply to a short confirmation. Omit repeated text, local paths and Codex visualization markers. If the tool reports plain text only, state the limitation. If the tool is missing, advise installing the entire repository in `~/.claude/skills/telegram-copy` and starting a new session. If the host cannot render controls, show one selectable post and make the limitation clear. Attach images separately. The Codex delivery and native build instructions below apply outside Claude Code.
+
+## Codex delivery
 
 For every text post, including samples, revisions and Android retests, default to the same three actions. Always include both native desktop links, **Copy** and **Send**, together with **Copy for Telegram** for phones when the host can build them. Use the pair for the current host, **Mac** or **Windows**. The device used for testing does not change delivery. Only use a single-platform mode when the user explicitly requests it or the corresponding platform is unavailable.
 
