@@ -1,0 +1,147 @@
+<section id="tg-copy-POSTID" lang="LOCALE" data-layout="POSTLAYOUT" data-original="WHOLETEXT">
+  <style>
+    #tg-copy-POSTID{padding:4px 0}
+    #tg-copy-POSTID[hidden],#tg-copy-POSTID article[hidden]{display:none}
+    #tg-copy-POSTID article{min-width:0;margin-top:14px;padding:16px 0 0;border-top:1px solid var(--border);line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+    #tg-copy-POSTID a{color:color-mix(in srgb,var(--blue) 75%,var(--foreground));text-decoration:none}
+    #tg-copy-POSTID a:hover{text-decoration:underline}
+    #tg-copy-POSTID article>a:first-child{font-size:1.15em;line-height:1.35}
+    #tg-copy-POSTID blockquote{margin:0;display:inline-block;max-width:100%;border-inline-start:3px solid var(--blue);padding-inline-start:10px}
+    #tg-copy-POSTID code{background:var(--secondary);color:var(--secondary-foreground);border-radius:4px;padding:1px 5px}
+    #tg-copy-POSTID pre{display:inline;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.95em}
+    #tg-copy-POSTID spoiler{border-radius:4px;background:color-mix(in srgb,var(--foreground) 25%,transparent);color:transparent}
+    #tg-copy-POSTID .feedback:not(:empty){margin-top:8px;overflow-wrap:anywhere}
+    #tg-copy-POSTID .native-preview{margin:0;padding:0;border:0}
+  </style>
+  <div class="viz-row">
+    <button class="btn btn-primary" type="button" data-action="copy" disabled><i data-lucide="copy" aria-hidden="true"></i>COPYLABEL</button>
+  </div>
+  <div class="feedback text-small" role="status" aria-live="polite"></div>
+  <article dir="auto"ARTICLEVISIBILITY>POSTBODY</article>
+  <script>
+    (()=>{
+      const root=document.getElementById("tg-copy-POSTID");
+      const article=root.querySelector("article");
+      const button=root.querySelector('[data-action="copy"]');
+      const strip=root.dataset.layout==="paired";
+      const android=/Android/i.test(navigator.userAgent) || navigator.userAgentData?.platform==="Android";
+      const mobileApple=!android && (/iPhone|iPad|iPod/.test(navigator.userAgent) ||
+        (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1));
+      if(!mobileApple && /^NATIVEFAMILY/.test(navigator.platform) && !android){
+        if(strip){root.hidden=true;return}
+        if(root.dataset.layout==="NATIVEACTIONROW"){
+          button.parentElement.remove();
+          article.classList.add("native-preview");
+          return;
+        }
+      }
+      const feedback=root.querySelector(".feedback");
+      const ru=root.lang==="ru";
+      const plain=root.dataset.original;
+      const rich=article.cloneNode(true);
+      const nodes=document.createTreeWalker(rich,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);
+      const lf=String.fromCharCode(10);
+      let node, index=0, reconstructed="";
+      while((node=nodes.nextNode())){
+        if(node.nodeName==="BR"){index++; reconstructed+=lf}
+        if(node.nodeType!==Node.TEXT_NODE)continue;
+        reconstructed+=node.data;
+        // Keep indentation intact when Telegram collapses ordinary HTML spaces.
+        node.data=node.data.replace(/ /g,(space,pos)=>{
+          const i=index+pos;
+          return i===0 || i===plain.length-1 || plain[i-1]===lf || plain[i-1]===" " || plain[i+1]===lf
+            ? String.fromCharCode(160) : space;
+        });
+        index+=node.length;
+      }
+      if(reconstructed!==plain){
+        feedback.textContent=ru?"Текст неполный. Копирование остановлено.":"Incomplete post. Copy stopped.";
+        return;
+      }
+      if(android){
+        for(const code of rich.querySelectorAll("code")){
+          const pre=document.createElement("pre");
+          pre.append(...code.childNodes);
+          code.replaceWith(pre);
+        }
+      }
+      const markup=rich.innerHTML;
+      const formats=android ? {"text/html":markup,"text/plain":plain} : {"text/plain":plain,"text/html":markup};
+      let reset;
+      function status(message,error=false){
+        clearTimeout(reset);
+        feedback.classList.toggle("text-destructive",error);
+        feedback.textContent=message;
+        if(!error && message)reset=setTimeout(()=>{feedback.textContent=""},6500);
+      }
+      const selectPost=()=>{
+        article.hidden=false;
+        const range=document.createRange();
+        range.selectNodeContents(article);
+        const selection=window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+      };
+      function copySelection(mode){
+        let supplied=false;
+        function put(event){
+          if(mode==="native"){
+            // Let WebKit produce its own rich selection (including RTF when available).
+            supplied=!event.defaultPrevented;
+            return;
+          }
+          const data=event.clipboardData;
+          if(!data||event.defaultPrevented)return;
+          event.preventDefault();
+          data.clearData();
+          for(const [type,body] of Object.entries(formats))data.setData(type,body);
+          // Check only this event's outgoing payload, never the existing clipboard.
+          supplied=data.getData("text/plain")===plain&&data.getData("text/html")===markup;
+        }
+        try{
+          selectPost();
+          document.addEventListener("copy",put,{once:true});
+          return document.execCommand("copy") && supplied;
+        }catch{return false}
+        finally{document.removeEventListener("copy",put)}
+      }
+      async function writePost(){
+        if(mobileApple&&copySelection("native"))return "selection";
+        // Android: dispatch the rich copy during the tap. A resolved async write
+        // alone does not establish that the receiver can see the HTML.
+        if(android&&copySelection("rich"))return "selection";
+        try{
+          const policy=document.permissionsPolicy||document.featurePolicy;
+          if(policy?.allowsFeature("clipboard-write")!==false){
+            const blobs={};
+            for(const [type,body] of Object.entries(formats))blobs[type]=new Blob([body],{type});
+            const item=new ClipboardItem(blobs);
+            await navigator.clipboard.write([item]);
+            return "write";
+          }
+        }catch{} // A WebView may expose the API without accepting a write.
+        if(!android&&copySelection("rich"))return "selection";
+        throw Error("Clipboard unavailable");
+      }
+      async function copyHere(){
+        try{
+          const path=await writePost();
+          window.getSelection()?.removeAllRanges();
+          if(strip)article.hidden=true;
+          const label=path==="write"?(ru?"Скопировано":"Copied"):(ru?"Вставь в Telegram":"Paste in Telegram");
+          status(label+" · "+plain.length);
+        }catch{
+          try{selectPost()}catch{}
+          status(ru?"Выбери «Копировать» для выделенного текста.":"Choose Copy for the selected text.",true);
+        }
+      }
+      button.addEventListener("click",async event=>{
+        if(!event.isTrusted||button.disabled)return;
+        button.disabled=true;
+        status("");
+        try{await copyHere()}finally{button.disabled=false}
+      });
+      button.disabled=false;
+    })();
+  </script>
+</section>

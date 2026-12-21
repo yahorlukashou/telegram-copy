@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src http://127.0.0.1:__PORT__; base-uri 'none'; form-action 'none'">
+<title>Copy for Telegram</title>
+<style>
+*{box-sizing:border-box}
+#post>img{display:block;width:100%;height:auto;border-radius:12px;margin:0 auto 16px}
+body{margin:0 auto;background:#eef3f8;color:#18232f;font:16px/1.49 system-ui,sans-serif;max-width:660px;padding:0 16px 36px}
+header{position:sticky;top:0;background:#eef3f8;display:flex;align-items:center;justify-content:space-between;padding:15px 0;gap:14px;z-index:1}
+small{font-size:13px;font-weight:500;color:#425870}button{background:#0878ba;color:white;border:0;border-radius:22px;font:600 14px system-ui;padding:12px 18px;white-space:nowrap;cursor:pointer}
+button:hover{background:#055887}strong{font-weight:700}button:disabled{opacity:.6;cursor:progress}article{padding:clamp(16px,4vw,32px);border-radius:18px;background:white;box-shadow:0 4px 24px #0f37500a}
+a{color:#0878ba;text-decoration:none}a:hover{text-decoration:underline}
+.mention{color:#0878ba}time,code,pre,blockquote{background:#edf4fa;border-radius:4px}
+pre,blockquote{margin:0;padding:8px 12px;white-space:pre-wrap;overflow-wrap:anywhere}
+blockquote{border-inline-start:3px solid #0878ba}
+summary{cursor:pointer}
+.spoiler,.spoiler summary{display:inline-block;background:#d7e1eb;border-radius:4px;padding:0 3px}
+#status[data-state=verified]{color:#047046}#status[data-state=error]{color:#962c15}
+#fallback{font-size:14px;margin:0 0 16px}
+</style>
+<header><small role="status" id="status">Telegram · __COUNT__ characters</small><button type="button" id="copy">Copy for Telegram</button></header>
+<p id="fallback" hidden>Open <b>Copy for Telegram.app</b> in the same folder and click Copy for Telegram.</p>
+<article id="post">__MESSAGE__</article>
+<script>
+const statusLabel = document.getElementById('status');
+const button = document.getElementById('copy');
+button.addEventListener('click',async event=>{
+  if(!event.isTrusted || button.disabled) return;
+  button.disabled=true;
+  const fallback=document.getElementById('fallback');
+  fallback.hidden=true;
+  statusLabel.dataset.state='working';
+  statusLabel.textContent='Copying formatted post…';
+  try {
+    const response=await fetch('http://127.0.0.1:__PORT__/copy',{
+      method:'POST',headers:{'X-Post-Key':'__KEY__'},credentials:'omit',
+      cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(6000)
+    });
+    if(!response.ok||await response.text()!=='verified')throw Error('copy failed');
+    statusLabel.dataset.state='verified';
+    statusLabel.textContent=document.querySelector('#post>img')?'Photo ready. Paste in Telegram with ⌘V.':'Copied with formatting. Paste with ⌘V.';
+  }catch{
+    statusLabel.dataset.state='error';
+    statusLabel.textContent='Open the Mac app to copy offline.';
+    fallback.hidden=false;
+  }finally{button.disabled=false}
+});
+</script></html>

@@ -1,0 +1,39 @@
+<figure id="tg-image-POSTID">
+  <img src="IMAGEURL" alt="Telegram">
+  <button type="button" disabled>Copy Image</button>
+  <div class="feedback" role="status" aria-live="polite"></div>
+  <script>
+    (()=>{
+      const root=document.getElementById("tg-image-POSTID");
+      const image=root.querySelector("img");
+      const button=root.querySelector("button");
+      const feedback=root.querySelector(".feedback");
+      const ru=document.documentElement.lang==="ru";
+      const manual=()=>{
+        feedback.textContent=ru?"Сохрани изображение через меню картинки и прикрепи в Telegram.":"Save the image from its menu and attach it in Telegram.";
+      };
+      async function png(){
+        await image.decode();
+        const w=image.naturalWidth,h=image.naturalHeight;
+        if(!w||!h||w*h>50000000||Math.max(w,h)>16384)throw Error();
+        const scale=Math.min(1,4096/Math.max(w,h));
+        const canvas=document.createElement("canvas");
+        canvas.width=Math.max(1,Math.round(w*scale));
+        canvas.height=Math.max(1,Math.round(h*scale));
+        canvas.getContext("2d").drawImage(image,0,0,canvas.width,canvas.height);
+        return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error()),"image/png"));
+      }
+      button.addEventListener("click",async event=>{
+        if(!event.isTrusted||button.disabled)return;
+        button.disabled=true;
+        try{
+          await navigator.clipboard.write([new ClipboardItem({"image/png":png()})]);
+          feedback.textContent=ru?"Изображение скопировано. Сначала вставь его в Telegram.":"Image copied. Paste it in Telegram first.";
+        }catch{manual()}
+        finally{button.disabled=false}
+      });
+      if(window.ClipboardItem && navigator.clipboard?.write)button.disabled=false;
+      else{button.hidden=true;manual()}
+    })();
+  </script>
+</figure>
