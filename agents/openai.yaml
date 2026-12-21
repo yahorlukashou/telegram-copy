@@ -1,0 +1,4 @@
+interface:
+  display_name: "Copy for Telegram"
+  short_description: "Copy a formatted post or open a Telegram draft"
+  default_prompt: "Use $telegram-copy to prepare one formatted post with direct local Copy and Send on Mac or Windows and a Copy for Telegram button on mobile. No follow-up prompts."
