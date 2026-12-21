@@ -6,6 +6,24 @@ Turn a Claude Code or Codex reply into a formatted Telegram draft. Keep a linked
 
 The skill uses your installed Telegram client. You do not need a Telegram bot, API credentials or an account session for the agent.
 
+## Install with your agent
+
+Paste this into a local Codex or Claude Code chat on the computer where you use Telegram.
+
+```text
+Install https://github.com/yahorlukashou/telegram-copy for my user account in this app. Follow the README instructions for agents, verify the installation and show me how to try it.
+```
+
+### Instructions for agents
+
+1. Confirm which app is running locally. Install only for that app. If you have no access to the user's computer, give them the manual steps below. A cloud checkout cannot control the user's local clipboard.
+2. Review [SKILL.md](SKILL.md) and the [scripts](scripts/). The **repository root is the skill**. Keep the whole directory together. If an installation already exists, check it first and preserve local edits.
+3. Choose the matching installer.
+   - **Codex** — Use `$skill-installer` with `--repo yahorlukashou/telegram-copy --path . --name telegram-copy`. The dot selects the root and `--name` sets the folder name. If the installer is unavailable, use [Install in Codex](#install-in-codex).
+   - **Claude Code** — Follow [Install in Claude Code](#install-in-claude-code). Include `.claude-plugin/` and `hooks/`. In Claude Desktop, use a local session in the **Code** tab.
+4. From the installed folder, check that `SKILL.md` and `scripts/card.py` exist. Run `python3 -B scripts/test_formats.py` or `py -3 -B scripts/test_formats.py` on Windows. For Claude Code, also run `claude plugin validate . --strict`. Leave the clipboard and Telegram untouched.
+5. Report the installation path, check results and any missing [desktop prerequisites](#try-it). In a fresh chat, try `$telegram-copy Draft a post with a bold title and three bullets` in Codex or `/telegram-copy Draft a post with a bold title and three bullets` in Claude Code.
+
 ## Install in Claude Code
 
 Use a local Claude Code installation with [mods](https://code.claude.com/docs/en/plugins/mods/overview) and Python 3.9 or newer. Tested with Claude Code 2.1.346. Review the [plugin](hooks/register.tsx) and [local helper](scripts/claude_preview.py) before enabling it. Install the entire folder so Claude Code can load the plugin along with the skill.
